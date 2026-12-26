@@ -42,7 +42,107 @@
     return `${h > 12 ? h - 12 : h}:${String(m).padStart(2, '0')}`;
   }
 
-  const api = { DAYS, byTime, studentLessons, lessonStudents, hm };
+  // ── 고치기 (반·예외·삭제). 화면이 이 함수들만 써서 데이터를 바꾼다 ──
+  const overlapT = (a, b) => a.day === b.day && a.start < b.end && b.start < a.end;
+
+  function baseIds(pan, a) {
+    const C = index(pan.classes);
+    return new Set(a.classes.flatMap(c => (C[c] ? C[c].lessons : [])));
+  }
+
+  // 반이 바뀌어 뜻이 없어진 예외를 정리한다 (빼기할 반 수업이 없으면 지우고, 바꾸기는 추가로 남긴다)
+  function prune(pan, a) {
+    const base = baseIds(pan, a);
+    a.remove = a.remove.filter(id => base.has(id));
+    const swap = [];
+    for (const w of a.swap) {
+      if (base.has(w.from)) swap.push(w);
+      else if (!base.has(w.to) && !a.add.includes(w.to)) a.add.push(w.to);
+    }
+    a.swap = swap;
+    a.add = a.add.filter(id => !base.has(id));
+  }
+
+  // 한 과목의 반을 바꾼다 (classId 없으면 그 과목 반을 뺀다)
+  function setClass(pan, a, subject, classId) {
+    const C = index(pan.classes);
+    a.classes = a.classes.filter(c => !C[c] || C[c].subject !== subject);
+    if (classId) a.classes.push(classId);
+    prune(pan, a);
+  }
+
+  function addLesson(pan, a, id) {
+    if (a.remove.includes(id)) a.remove = a.remove.filter(x => x !== id);
+    else if (!baseIds(pan, a).has(id) && !a.add.includes(id)) a.add.push(id);
+  }
+
+  function removeLesson(pan, a, id) {
+    if (a.add.includes(id)) a.add = a.add.filter(x => x !== id);
+    else if (a.swap.some(w => w.to === id)) a.swap = a.swap.filter(w => w.to !== id);
+    else if (baseIds(pan, a).has(id) && !a.remove.includes(id)) a.remove.push(id);
+  }
+
+  function swapLesson(pan, a, from, to) {
+    if (from === to) return;
+    a.remove = a.remove.filter(x => x !== from);
+    a.swap = a.swap.filter(w => w.from !== from);
+    a.swap.push({ from, to });
+  }
+
+  // 이 수업에 걸린 예외 하나를 되돌린다
+  function undo(a, id) {
+    a.remove = a.remove.filter(x => x !== id);
+    a.add = a.add.filter(x => x !== id);
+    a.swap = a.swap.filter(w => w.from !== id && w.to !== id);
+  }
+
+  function clearExceptions(a) { a.remove = []; a.add = []; a.swap = []; }
+
+  function deleteLesson(pan, id) {
+    pan.lessons = pan.lessons.filter(l => l.id !== id);
+    for (const c of pan.classes) c.lessons = c.lessons.filter(x => x !== id);
+    for (const a of Object.values(pan.assign)) {
+      for (const w of a.swap) if (w.from === id && w.to !== id && !a.add.includes(w.to)) a.add.push(w.to);
+      a.swap = a.swap.filter(w => w.from !== id && w.to !== id);
+      a.remove = a.remove.filter(x => x !== id);
+      a.add = a.add.filter(x => x !== id);
+    }
+  }
+
+  function deleteClass(pan, id) {
+    pan.classes = pan.classes.filter(c => c.id !== id);
+    for (const a of Object.values(pan.assign)) {
+      a.classes = a.classes.filter(c => c !== id);
+      prune(pan, a);
+    }
+  }
+
+  // 경고: 한 학생의 수업 시간이 겹침 / 학생 없는 수업 / 반 없는 학생
+  function warnings(pan, students) {
+    const over = [];
+    for (const s of students) {
+      if (!s.active) continue;
+      const ls = studentLessons(pan, s.id);
+      for (let i = 0; i < ls.length; i++)
+        for (let j = i + 1; j < ls.length; j++) if (overlapT(ls[i], ls[j])) over.push({ student: s, a: ls[i], b: ls[j] });
+    }
+    const att = lessonStudents(pan, students);
+    return {
+      over,
+      empty: pan.lessons.filter(l => !att[l.id].length).sort(byTime),
+      noClass: students.filter(s => s.active && !(pan.assign[s.id] && pan.assign[s.id].classes.length)),
+    };
+  }
+
+  function nextId(prefix, list, width) {
+    const n = Math.max(0, ...list.map(x => +String(x.id).slice(prefix.length) || 0)) + 1;
+    return prefix + String(n).padStart(width, '0');
+  }
+
+  const api = {
+    DAYS, byTime, studentLessons, lessonStudents, hm, baseIds, prune, setClass, addLesson, removeLesson,
+    swapLesson, undo, clearExceptions, deleteLesson, deleteClass, warnings, nextId,
+  };
   if (typeof module !== 'undefined') module.exports = api;
   else root.TT = api;
 })(this);

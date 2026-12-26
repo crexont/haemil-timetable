@@ -39,6 +39,13 @@ async function load() {
     return;
   }
   P = D.pans.find(p => p.status === '사용 중') || D.pans[0];
+  const first = D.students.find(s => s.active);
+  if (first) state.sel.add(first.id);
+  renderAll();
+}
+
+// 데이터가 바뀌면 모든 화면을 다시 그린다
+function renderAll() {
   const count = {};
   for (const s of D.students) count[s.name] = (count[s.name] || 0) + 1;
   dupNames = new Set(Object.keys(count).filter(n => count[n] > 1));
@@ -49,8 +56,8 @@ async function load() {
   fillFilters();
   renderTotal();
   renderList();
-  const first = D.students.find(s => s.active);
-  if (first) { state.sel.add(first.id); renderList(); renderSheets(); }
+  renderSheets();
+  if (typeof Edit !== 'undefined') Edit.render();
 }
 
 // ── 공통 ──────────────────────────────────────────
@@ -177,8 +184,10 @@ function showLesson(id) {
 function fillFilters() {
   const grades = [...new Set(D.students.map(s => s.grade))].sort((a, b) => key(a) - key(b));
   function key(g) { return ({ 초: 0, 중: 10, 고: 20 }[g[0]] || 30) + (+g.slice(1) || 0); }
-  $('#fGrade').innerHTML += grades.map(g => `<option>${esc(g)}</option>`).join('');
-  $('#fClass').innerHTML += P.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  const keep = [$('#fGrade').value, $('#fClass').value];
+  $('#fGrade').innerHTML = '<option value="">모든 학년</option>' + grades.map(g => `<option>${esc(g)}</option>`).join('');
+  $('#fClass').innerHTML = '<option value="">모든 반</option>' + P.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  [$('#fGrade').value, $('#fClass').value] = keep;
 }
 
 function visible() {
@@ -211,8 +220,16 @@ function lastRow(rows, l) {
   return j;
 }
 
-function sheet(s) {
-  const ls = TT.studentLessons(P, s.id);
+// edit: 학생 관리 화면용. 예외 표시, 뺀 수업은 흐리게, 칸을 누를 수 있게
+function sheet(s, edit = false) {
+  const a = P.assign[s.id] || { classes: [], remove: [], add: [], swap: [] };
+  let ls = TT.studentLessons(P, s.id).map(l => ({
+    ...l, mark: !edit ? '' : a.add.includes(l.id) ? 'add' : a.swap.some(w => w.to === l.id) ? 'swap' : '',
+  }));
+  if (edit) {
+    const gone = [...a.remove, ...a.swap.map(w => w.from)];
+    ls = ls.concat(P.lessons.filter(l => gone.includes(l.id)).map(l => ({ ...l, mark: 'gone' })));
+  }
   const wkL = ls.filter(l => l.day !== '토'), satL = ls.filter(l => l.day === '토');
   const wk = usedRows(P.rows.weekday, wkL), sat = usedRows(P.rows.sat, satL);
   const days = ['월', '화', '수', '목', '금'];
@@ -237,12 +254,18 @@ function sheet(s) {
   const td = (g, day, i, rows) => {
     if (covered.has(`${day}${i}`)) return '';
     const c = g[day]?.[i];
-    if (!c || !rows[i]) return '<td></td>';
+    if (!c || !rows[i]) return edit && rows[i]
+      ? `<td class="free"><button type="button" class="addhere" data-day="${day}" data-start="${rows[i][0]}" aria-label="${day} ${TT.hm(rows[i][0])} 수업 추가">+</button></td>` : '<td></td>';
     for (let k = 1; k < c.span; k++) covered.add(`${day}${i + k}`);
     const r0 = rows[i], r1 = rows[i + c.span - 1];
-    const body = c.ls.map(l => esc(l.name).replaceAll(' ', '<br>')
-      + (l.start !== r0[0] || l.end !== r1[1] ? `<small>${TT.hm(l.start)}-${TT.hm(l.end)}</small>` : '')).join('<hr>');
-    const bg = COLORS.subject[c.ls[0].name] || COLORS.subject.기타;
+    const body = c.ls.map(l => {
+      const txt = esc(l.name).replaceAll(' ', '<br>')
+        + (l.start !== r0[0] || l.end !== r1[1] ? `<small>${TT.hm(l.start)}-${TT.hm(l.end)}</small>` : '');
+      const tag = { add: '추가', swap: '바꿈', gone: '뺌' }[l.mark];
+      return edit ? `<button type="button" class="ls ${l.mark}" data-id="${l.id}">${txt}${tag ? `<i>${tag}</i>` : ''}</button>` : txt;
+    }).join('<hr>');
+    const live = c.ls.find(l => l.mark !== 'gone');
+    const bg = live ? COLORS.subject[live.name] || COLORS.subject.기타 : '#fff';
     return `<td${c.span > 1 ? ` rowspan="${c.span}"` : ''} style="--bg:${bg}">${body}</td>`;
   };
   const tm = r => r ? `<th class="time">${TT.hm(r[0])}<br>-${TT.hm(r[1])}</th>` : '<th class="time blank"></th>';
@@ -267,7 +290,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
 $('#hideNames').addEventListener('change', e => { state.hide = e.target.checked; renderTotal(); });
 $('#totalTable').addEventListener('click', e => {
   const b = e.target.closest('.lesson');
-  if (b) showLesson(b.dataset.id);
+  if (b) (typeof Edit !== 'undefined' ? Edit.lesson : showLesson)(b.dataset.id);
 });
 ['#q', '#fGrade', '#fClass'].forEach(s => $(s).addEventListener('input', renderList));
 $('#list').addEventListener('change', e => {

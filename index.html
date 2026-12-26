@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261226f">
+<link rel="stylesheet" href="style.css?v=20261226g">
 </head>
 <body>
 <header class="bar">
@@ -15,8 +15,12 @@
   <nav class="tabs" aria-label="보기">
     <button type="button" data-view="total" aria-pressed="true">통합</button>
     <button type="button" data-view="person" aria-pressed="false">개인별</button>
+    <button type="button" data-view="manage" aria-pressed="false">학생 관리</button>
+    <button type="button" data-view="lessons" aria-pressed="false">수업·반 관리</button>
+    <button type="button" data-view="warn" aria-pressed="false">확인할 것</button>
   </nav>
   <p id="source" class="source"></p>
+  <p class="saveBox"><span id="dirty"></span> <button type="button" id="saveFile" class="btn" hidden>변경 내용 파일로 저장</button></p>
 </header>
 
 <main>
@@ -44,11 +48,39 @@
     </aside>
     <div id="sheets" class="sheets"></div>
   </section>
+  <section id="manage" class="view" hidden>
+    <aside class="pick">
+      <button type="button" id="newStudent" class="btn">학생 추가</button>
+      <input id="mq" type="search" placeholder="이름 검색" aria-label="이름 검색">
+      <select id="mGrade" aria-label="학년"></select>
+      <label class="switch"><input type="checkbox" id="mLeft"> 퇴원생도 보기</label>
+      <button type="button" id="mNone" class="link">고른 것 지우기</button>
+      <ul id="mlist" class="plist"></ul>
+    </aside>
+    <div id="mpanel"></div>
+    <datalist id="gradeList"></datalist>
+  </section>
+
+  <section id="lessons" class="view" hidden>
+    <div class="half">
+      <div class="head"><h2>반</h2><button type="button" id="newClass" class="btn">반 추가</button></div>
+      <table id="classTable" class="list"></table>
+    </div>
+    <div class="half">
+      <div class="head"><h2>수업</h2>
+        <select id="lDay" aria-label="요일"><option value="">모든 요일</option><option>월</option><option>화</option><option>수</option><option>목</option><option>금</option><option>토</option></select>
+        <button type="button" id="newLesson" class="btn">수업 추가</button></div>
+      <table id="lessonTable" class="list"></table>
+    </div>
+  </section>
+
+  <section id="warn" class="view" hidden><div id="warnBody"></div></section>
 </main>
 
 <dialog id="info"></dialog>
 
-<script src="js/timetable.js?v=20261226f"></script>
-<script src="app.js?v=20261226f"></script>
+<script src="js/timetable.js?v=20261226g"></script>
+<script src="app.js?v=20261226g"></script>
+<script src="edit.js?v=20261226g"></script>
 </body>
 </html>
