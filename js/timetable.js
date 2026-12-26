@@ -139,9 +139,25 @@
     return prefix + String(n).padStart(width, '0');
   }
 
+  // 새 학기: 판을 통째로 복사 (수업·반·학생 배정까지, 학생 목록은 판끼리 같이 씀)
+  function copyPan(data, src) {
+    const p = JSON.parse(JSON.stringify(src));
+    p.id = nextId('P', data.pans, 1);
+    p.name = src.name + ' 복사';
+    p.status = '작성 중';
+    data.pans.push(p);
+    return p;
+  }
+
+  // '사용 중'은 한 판만: 하나를 사용 중으로 하면 나머지는 작성 중으로
+  function setStatus(data, pan, status) {
+    if (status === '사용 중') for (const p of data.pans) if (p !== pan && p.status === '사용 중') p.status = '작성 중';
+    pan.status = status;
+  }
+
   const api = {
     DAYS, byTime, studentLessons, lessonStudents, hm, baseIds, prune, setClass, addLesson, removeLesson,
-    swapLesson, undo, clearExceptions, deleteLesson, deleteClass, warnings, nextId,
+    swapLesson, undo, clearExceptions, deleteLesson, deleteClass, warnings, nextId, copyPan, setStatus,
   };
   if (typeof module !== 'undefined') module.exports = api;
   else root.TT = api;

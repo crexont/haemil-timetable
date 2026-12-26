@@ -26,6 +26,8 @@ const Edit = (() => {
     $('#saveFile').hidden = !dirty;
     $('#saveFile').textContent = LOCAL ? '변경 내용 파일로 저장' : '저장';
     $('#dirty').textContent = dirty ? `저장 안 된 변경 ${dirty}건` : '';
+    $('.panPick').hidden = !canEdit();
+    $('#panSel').innerHTML = D.pans.map(p => `<option value="${p.id}"${p === P ? ' selected' : ''}>${esc(p.name)} (${p.status})</option>`).join('');
     renderManage();
     renderLessons();
     renderWarn();
@@ -241,6 +243,35 @@ const Edit = (() => {
       changed();
     };
   }
+
+  // ── 판 ───────────────────────────────────────
+  function pan() {
+    open(`<h2>판 고치기: ${esc(P.name)}</h2>
+      <div class="grid2">
+        <label>판 이름 <input id="pName" value="${esc(P.name)}" placeholder="예: 2027 1학기" required></label>
+        <label>시간표 제목 <input id="pTitle" value="${esc(P.title)}" required></label>
+        <label>적용 시작일 <input id="pStart" type="date" value="${esc(P.start)}" required></label>
+        <label>상태 <select id="pStatus">${['작성 중', '사용 중'].map(x => `<option${x === P.status ? ' selected' : ''}>${x}</option>`).join('')}</select></label>
+      </div>
+      <p class="muted">보기용 비밀번호로는 '사용 중'인 판만 보여요. 사용 중은 한 판만 둘 수 있어요.</p>
+      <h3>새 학기</h3>
+      <p class="muted">이 판의 수업·반·학생 배정을 통째로 복사해 '작성 중' 판을 만들어요. 복사한 판을 고쳐도 이 판은 그대로예요.</p>
+      <p class="acts"><button value="save" class="btn">저장</button>
+        <button value="copy" class="btn" formnovalidate>이 판 복사해서 새 판</button>
+        <button value="close" class="link" formnovalidate>닫기</button></p>`);
+    dlg.onclose = () => {
+      const v = dlg.returnValue;
+      if (v === 'copy') { state.pan = TT.copyPan(D, P).id; start(); dirty++; render(); return; }
+      if (v !== 'save') return;
+      P.name = $('#pName').value.trim();
+      P.title = $('#pTitle').value.trim();
+      P.start = $('#pStart').value;
+      TT.setStatus(D, P, $('#pStatus').value);
+      changed();
+    };
+  }
+  $('#editPan').addEventListener('click', pan);
+  $('#panSel').addEventListener('change', e => { state.pan = e.target.value; start(); });
 
   // 지우기 전에 영향받는 학생을 보여 주고 한 번 더 묻는다
   function confirmDelete(kind, title, studs, run) {

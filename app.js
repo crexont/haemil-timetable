@@ -24,7 +24,7 @@ const SAT_ORDER = ['TEST', '수학', '수문풀', '영문풀', '영어', '국어
 const MUNPUL = new Set(['수문풀', '영문풀', 'TEST']); // 반 전체가 오면 반 이름만 쓰는 열
 
 let D, P, members, dupNames;
-const state = { hide: false, sel: new Set() };
+const state = { hide: false, sel: new Set(), pan: '' };
 
 // 구글 시트 웹 앱 주소. 비밀번호는 코드·주소에 넣지 않고 화면에서 입력받는다.
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyGuTMHyiuRnYsEX2MxNV7GAnfNSZ27J_gRbmDWyj4hI0M629ecThX5-f7ZDBnVsAT7Fg/exec';
@@ -99,7 +99,9 @@ async function reloadData() {
 }
 
 function start() {
-  P = D.pans.find(p => p.status === '사용 중') || D.pans[0];
+  // 보기용은 늘 사용 중인 판, 수정용은 고른 판(state.pan)을 본다
+  P = canEdit() && D.pans.find(p => p.id === state.pan) || D.pans.find(p => p.status === '사용 중') || D.pans[0];
+  state.pan = P.id;
   if (!state.sel.size) { const first = D.students.find(s => s.active); if (first) state.sel.add(first.id); }
   for (const v of ['manage', 'lessons', 'warn']) $(`[data-view=${v}]`).hidden = !canEdit();
   renderAll();

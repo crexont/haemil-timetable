@@ -52,4 +52,17 @@ TT.addLesson(P, P.assign[t.id], P.lessons.at(-1).id);
 assert.strictEqual(TT.warnings(P, D.students).over.length, w0 + 1, '겹침 경고');
 assert.strictEqual(TT.nextId('S', [{ id: 'S009' }, { id: 'S079' }], 3), 'S080');
 
+// 판 복사: 내용은 같고 따로 바뀐다, 사용 중은 한 판만
+{
+  const D2 = fresh(), P1 = D2.pans[0];
+  TT.setStatus(D2, P1, '사용 중');
+  const P2 = TT.copyPan(D2, P1);
+  assert(P2.id !== P1.id && P2.status === '작성 중' && D2.pans.length === 2, '판 복사');
+  assert.deepStrictEqual(P2.lessons, P1.lessons);
+  P2.lessons[0].start = '09:00';
+  P2.assign[D2.students[0].id].classes = [];
+  assert(P1.lessons[0].start !== '09:00' && P1.assign[D2.students[0].id].classes.length, '복사한 판을 고쳐도 원래 판은 그대로');
+  TT.setStatus(D2, P2, '사용 중');
+  assert.deepStrictEqual(D2.pans.map(p => p.status), ['작성 중', '사용 중'], '사용 중은 한 판만');
+}
 console.log('고치기 시험 모두 통과');

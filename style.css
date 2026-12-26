@@ -216,10 +216,15 @@ dialog:has(.edit) { max-width: 640px; }
 }
 
 /* ── 비밀번호 (5단계) ── */
-.login { display: grid; place-items: center; min-height: 60vh; padding: 24px; }
+.login:not([hidden]) { display: grid; place-items: center; min-height: 60vh; padding: 24px; }
 .login form { max-width: 360px; }
 .login h2 { margin: 0 0 6px; font-size: 1.15rem; }
 .login .row { display: flex; gap: 8px; margin-top: 14px; }
 .login input { flex: 1; padding: 7px 9px; border: 1px solid var(--line-strong); border-radius: 4px; font-size: 1rem; }
 .login #loginMsg { min-height: 1.4em; font-size: .9rem; }
 .tabs[hidden], .tabs button[hidden] { display: none; }
+
+/* ── 판 고르기 (6단계) ── */
+.panPick { display: flex; align-items: center; gap: 6px; font-size: .9rem; }
+.panPick[hidden] { display: none; }
+.panPick select { padding: 3px 6px; border: 1px solid var(--line-strong); border-radius: 4px; font: inherit; }
