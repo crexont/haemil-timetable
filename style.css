@@ -1,0 +1,124 @@
+/* 강서해밀 시간표 — 칸이 주인공. 바깥 틀은 조용하게, 요일 띠만 짙게 */
+:root {
+  --ink: #1F2B33;
+  --ink-soft: #5A6870;
+  --line: #C8D1D6;
+  --line-strong: #8E9BA2;
+  --board: #20433D;      /* 요일 띠: 학원 칠판 색 */
+  --paper: #FFFFFF;
+  --wash: #F3F5F6;
+  --focus: #2F6FDB;
+  font-family: 'IBM Plex Sans KR', 'Malgun Gothic', sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ── 위쪽 띠 ── */
+.bar {
+  display: flex; align-items: baseline; gap: 24px; flex-wrap: wrap;
+  padding: 14px 24px 0; border-bottom: 1px solid var(--line);
+}
+.bar h1 { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+.tabs { display: flex; gap: 4px; }
+.tabs button {
+  border: 0; background: none; padding: 8px 14px 10px; cursor: pointer;
+  color: var(--ink-soft); font-weight: 500; border-bottom: 3px solid transparent;
+}
+.tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--board); }
+.source { margin: 0 0 0 auto; color: #9A4B12; font-size: .85rem; }
+
+main { padding: 16px 24px 40px; }
+.tools { margin-bottom: 10px; font-size: .9rem; }
+.switch { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+
+/* ── 통합 시간표 ── */
+.scroll { overflow-x: auto; }
+.board { border-collapse: collapse; font-size: 11px; line-height: 1.35; min-width: 100%; }
+.board th, .board td { border: 1px solid var(--line); vertical-align: top; }
+.board thead th { background: var(--board); color: #fff; font-weight: 500; padding: 4px 3px; }
+.board thead .day { font-size: 14px; font-weight: 700; letter-spacing: .1em; border-left: 2px solid #fff; }
+.board thead .col { font-size: 11px; background: #33574F; white-space: nowrap; }
+.board .corner { width: 44px; font-size: 11px; vertical-align: middle; }
+.board .time {
+  background: var(--wash); font-weight: 500; text-align: center; vertical-align: middle;
+  font-variant-numeric: tabular-nums; white-space: nowrap; padding: 2px 4px;
+}
+.board td { background: var(--bg, #fff); min-width: 58px; padding: 0; }
+.board td.empty { background: #fff; }
+.lesson {
+  display: block; width: 100%; border: 0; background: none; text-align: center; cursor: pointer;
+  padding: 4px 3px 5px;
+}
+.lesson + .lesson { border-top: 1px dashed var(--line-strong); }
+.lesson:hover { background: rgb(255 255 255 / .45); }
+.lesson.none { opacity: .55; }
+.label { display: block; font-size: 12px; font-weight: 700; }
+.at { display: block; font-size: 10px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.grp { display: block; font-weight: 700; color: var(--board); }
+.names {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0 5px;
+  margin-top: 3px; padding-top: 3px; border-top: 1px solid rgb(31 43 51 / .25);
+}
+.label + .names, .at + .names, .grp + .names { margin-top: 3px; }
+.lesson > .names:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.names span { white-space: nowrap; }
+.names small, .roster small { font-size: 9px; color: var(--ink-soft); margin-left: 1px; }
+
+/* ── 수업 정보 창 ── */
+dialog { border: 1px solid var(--line-strong); border-radius: 6px; padding: 20px 24px; max-width: 420px; width: 92vw; }
+dialog::backdrop { background: rgb(31 43 51 / .35); }
+dialog h2 { margin: 0 0 10px; font-size: 1.05rem; }
+dialog h3 { margin: 16px 0 6px; font-size: .95rem; }
+dialog dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: .9rem; }
+dialog dt { color: var(--ink-soft); }
+dialog dd { margin: 0; }
+.roster { columns: 3; margin: 0 0 16px; padding-left: 1.4em; font-size: .9rem; }
+dialog form > button { padding: 6px 18px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--wash); cursor: pointer; }
+
+/* ── 개인별 ── */
+#person:not([hidden]) { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: start; }
+.pick { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.pick input[type=search], .pick select { width: 100%; padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: 4px; background: #fff; }
+.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pickTools { display: flex; flex-direction: column; gap: 4px; }
+.pickTools button { border: 0; background: none; padding: 2px 0; text-align: left; color: var(--focus); cursor: pointer; font-size: .85rem; }
+#list { list-style: none; margin: 0; padding: 0; max-height: 62vh; overflow-y: auto; border-top: 1px solid var(--line); }
+#list label { display: flex; align-items: center; gap: 8px; padding: 5px 2px; border-bottom: 1px solid var(--wash); cursor: pointer; }
+#list .gr { margin-left: auto; color: var(--ink-soft); font-size: .8rem; }
+.nothing { color: var(--ink-soft); font-size: .9rem; padding: 8px 0; }
+
+.sheets { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.sheet { width: 470px; }
+.sheet.nosat { width: 390px; }
+.sheet header {
+  display: flex; justify-content: space-between; align-items: baseline;
+  background: #DCE6F2; padding: 6px 10px; border: 1px solid var(--line-strong); border-bottom: 0;
+}
+.sheet h2 { margin: 0; font-size: 15px; font-weight: 700; }
+.sheet .who { margin: 0; font-size: 16px; font-weight: 700; }
+.sheet table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; }
+.sheet th, .sheet td { border: 1px solid var(--line-strong); text-align: center; vertical-align: middle; height: 46px; }
+.sheet th { background: #E8EBED; font-weight: 500; }
+.sheet .sat { background: #DCE6F2; }
+.sheet .corner { font-size: 10px; line-height: 1.2; color: var(--ink-soft); width: 15%; }
+.sheet .time { background: #fff; font-size: 11px; line-height: 1.25; font-variant-numeric: tabular-nums; font-weight: 400; }
+.sheet td { background: var(--bg, #fff); font-weight: 500; line-height: 1.2; padding: 2px; }
+.sheet td.blank, .sheet th.blank { background: #fff; border-color: transparent; }
+.sheet td small { display: block; font-size: 10px; font-weight: 400; color: var(--ink-soft); }
+.sheet td hr { border: 0; border-top: 1px dashed var(--line-strong); margin: 3px 0; }
+.sheet .foot { margin: 6px 0 0; font-size: 13px; font-weight: 500; }
+
+@media (max-width: 760px) {
+  main { padding: 12px; }
+  #person:not([hidden]) { grid-template-columns: 1fr; }
+  .pick { position: static; }
+  #list { max-height: 30vh; }
+  .sheet, .sheet.nosat { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

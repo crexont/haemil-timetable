@@ -184,7 +184,17 @@ def read_total(wb):
                     cells.append({'day': day, 'col': sub, 'start': tm[0], 'end': tm[1], 'raw': tok,
                                   'label': '' if '보강' in tok else re.sub(r'\(.*?\)', '', tok).strip(),
                                   'cell': f'{TOTAL}!{ws.cell(r, col).coordinate}'})
-    return cells
+    # 통합 시간표의 시간 줄 (평일: A열, 토요일: 토요일 시간 열)
+    rows = {}
+    for key, tcol, day in (('weekday', 1, '월'), ('sat', satcol, '토')):
+        seen = []
+        for r in range(3, ws.max_row + 1):
+            v = sh.val(r, tcol)
+            t = v and span(v, day)
+            if t and list(t) not in seen:
+                seen.append(list(t))
+        rows[key] = seen
+    return cells, rows
 
 
 def split_label(v):
@@ -291,14 +301,14 @@ def order(l):
 def main():
     wb = openpyxl.load_workbook(SRC)
     students = read_personal(wb)
-    cells = read_total(wb)
+    cells, rows = read_total(wb)
     lessons, classes, issues = build(students, cells)
     raw = {s['id']: [{k: e[k] for k in ('day', 'start', 'end', 'name')} for e in s['entries']] for s in students}
     data = {
         'students': [{'id': s['id'], 'name': s['name'], 'grade': s['grade'], 'active': True} for s in students],
         'pans': [{
             'id': 'P1', 'name': '2027 1학기', 'title': '2027 강서해밀 시간표', 'start': '2027-01-04',
-            'status': '작성 중', 'lessons': lessons, 'classes': classes,
+            'status': '작성 중', 'rows': rows, 'lessons': lessons, 'classes': classes,
             'assign': {s['id']: {'classes': s['classes'], 'remove': s['remove'], 'add': s['add'],
                                  'swap': s['swap']} for s in students},
         }],

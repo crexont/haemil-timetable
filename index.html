@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>강서해밀 시간표</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261226b">
+</head>
+<body>
+<header class="bar">
+  <h1 id="title">강서해밀 시간표</h1>
+  <nav class="tabs" aria-label="보기">
+    <button type="button" data-view="total" aria-pressed="true">통합</button>
+    <button type="button" data-view="person" aria-pressed="false">개인별</button>
+  </nav>
+  <p id="source" class="source"></p>
+</header>
+
+<main>
+  <section id="total" class="view">
+    <div class="tools">
+      <label class="switch"><input type="checkbox" id="hideNames"> 이름 숨기고 반만 보기</label>
+    </div>
+    <div class="scroll"><table id="totalTable" class="board"></table></div>
+  </section>
+
+  <section id="person" class="view" hidden>
+    <aside class="pick">
+      <input id="q" type="search" placeholder="이름 검색" aria-label="이름 검색">
+      <div class="filters">
+        <select id="fGrade" aria-label="학년"><option value="">모든 학년</option></select>
+        <select id="fClass" aria-label="반"><option value="">모든 반</option></select>
+      </div>
+      <div class="pickTools">
+        <button type="button" id="selAll">보이는 학생 모두 고르기</button>
+        <button type="button" id="selNone">고른 것 지우기</button>
+      </div>
+      <ul id="list"></ul>
+    </aside>
+    <div id="sheets" class="sheets"></div>
+  </section>
+</main>
+
+<dialog id="info"></dialog>
+
+<script src="js/timetable.js?v=20261226b"></script>
+<script src="app.js?v=20261226b"></script>
+</body>
+</html>
