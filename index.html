@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261226j">
+<link rel="stylesheet" href="style.css?v=20261226k">
 </head>
 <body>
 <header class="bar">
@@ -20,13 +20,13 @@
     <button type="button" data-view="warn" aria-pressed="false">확인할 것</button>
   </nav>
   <p id="source" class="source"></p>
-  <p class="saveBox"><span id="dirty"></span> <button type="button" id="saveFile" class="btn" hidden>변경 내용 파일로 저장</button></p>
+  <p class="saveBox"><span id="dirty"></span> <button type="button" id="saveFile" class="btn" hidden>변경 내용 파일로 저장</button> <button type="button" id="logout" class="link" hidden title="이 기기에 기억한 비밀번호를 지워요. 다른 비밀번호(수정용)로 열 때도 써요.">로그아웃</button></p>
 </header>
 
 <section id="login" class="login" hidden>
   <form id="loginForm">
     <h2>비밀번호를 넣으세요</h2>
-    <p class="muted">보기용 비밀번호는 보기·인쇄만, 수정용 비밀번호는 고치기까지 할 수 있어요.</p>
+    <p class="muted">보기용 비밀번호는 보기·인쇄만, 수정용 비밀번호는 고치기까지 할 수 있어요. 이 기기에서는 한 번만 넣으면 돼요.</p>
     <div class="row">
       <input id="pw" type="password" autocomplete="current-password" aria-label="비밀번호" required>
       <button class="btn">열기</button>
@@ -91,8 +91,8 @@
 
 <dialog id="info"></dialog>
 
-<script src="js/timetable.js?v=20261226j"></script>
-<script src="app.js?v=20261226j"></script>
-<script src="edit.js?v=20261226j"></script>
+<script src="js/timetable.js?v=20261226k"></script>
+<script src="app.js?v=20261226k"></script>
+<script src="edit.js?v=20261226k"></script>
 </body>
 </html>

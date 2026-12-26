@@ -36,6 +36,7 @@ const API = onThisPc && qs.get('api') || SCRIPT_URL;
 const LOCAL = !API || qs.has('local');
 const auth = { pw: '', role: LOCAL ? 'edit' : '', rev: 0 };
 const canEdit = () => auth.role === 'edit';
+const PW_KEY = 'timetable-pw';
 
 function api(body) {
   return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
@@ -46,7 +47,10 @@ async function load() {
   if (!LOCAL) {
     $('main').hidden = $('.tabs').hidden = true;
     $('#login').hidden = false;
-    $('#pw').focus();
+    // 이 기기에서 한 번 맞게 넣은 비밀번호는 기억한다 (로그아웃하면 지움)
+    const saved = localStorage.getItem(PW_KEY);
+    if (saved) await login(saved);
+    else $('#pw').focus();
     return;
   }
   // 이 컴퓨터에서: private/data.json(실제 이름)이 있으면 쓰고, 없으면 가짜 이름 예시
@@ -67,9 +71,17 @@ async function login(pw) {
   $('#loginMsg').textContent = '여는 중…';
   let r;
   try { r = await api({ action: 'load', pw }); } catch (e) { r = { error: '웹 앱에 연결하지 못했어요. 인터넷 연결을 확인하세요.' }; }
-  if (!r.ok) { $('#loginMsg').textContent = r.error; return; }
+  if (!r.ok) {
+    localStorage.removeItem(PW_KEY); // 비밀번호가 바뀌었으면 기억한 것도 지움
+    $('#loginMsg').textContent = r.error;
+    $('#pw').focus();
+    return;
+  }
   if (!r.data) { $('#loginMsg').textContent = '시트에 아직 데이터가 없어요. 처음 데이터를 올린 뒤 다시 여세요.'; return; }
   Object.assign(auth, { pw, role: r.role, rev: r.rev });
+  localStorage.setItem(PW_KEY, pw);
+  $('#pw').value = '';
+  $('#logout').hidden = false;
   D = r.data;
   $('#login').hidden = true;
   $('main').hidden = $('.tabs').hidden = false;
@@ -336,6 +348,11 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
   document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
   document.querySelectorAll('.view').forEach(v => { v.hidden = v.id !== b.dataset.view; });
 }));
+$('#logout').addEventListener('click', () => {
+  // 저장 안 된 변경이 있으면 새로 고침 전에 브라우저가 묻는다 (edit.js beforeunload)
+  localStorage.removeItem(PW_KEY);
+  location.reload();
+});
 $('#loginForm').addEventListener('submit', e => { e.preventDefault(); login($('#pw').value); });
 $('#hideNames').addEventListener('change', e => { state.hide = e.target.checked; renderTotal(); });
 $('#totalTable').addEventListener('click', e => {
