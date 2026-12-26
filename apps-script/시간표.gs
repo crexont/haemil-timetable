@@ -2,7 +2,7 @@
 // 시트에 묶인(컨테이너) 스크립트로 붙여 넣고, 웹 앱으로 배포한다 (실행: 나, 액세스: 모든 사용자).
 // 비밀번호는 [프로젝트 설정 → 스크립트 속성]에만 둔다: VIEW_PW(보기용), EDIT_PW(수정용).
 // 요청은 POST 본문(JSON, Content-Type: text/plain)으로만 받는다. 비밀번호가 틀리면 데이터를 한 줄도 주지 않는다.
-const VERSION = 1;
+const VERSION = 2;
 const TAB = '데이터';      // A1 = 판 번호(rev), A2부터 = JSON 조각
 const CHUNK = 40000;       // 시트 칸 하나에 5만 자까지 들어감
 

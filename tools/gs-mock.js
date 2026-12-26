@@ -1,4 +1,4 @@
-// Code.gs를 node에서 돌리기 위한 가짜 Apps Script 환경 (시험·로컬 확인용)
+// 시간표.gs를 node에서 돌리기 위한 가짜 Apps Script 환경 (시험·로컬 확인용)
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -23,7 +23,7 @@ module.exports = function load(props = { VIEW_PW: 'view-pw', EDIT_PW: 'edit-pw' 
     SpreadsheetApp: { getActive: () => ({ getSheetByName: () => sheet, insertSheet: () => sheet }) },
   };
   vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '../apps-script/Code.gs'), 'utf8'), ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../apps-script/시간표.gs'), 'utf8'), ctx);
   return {
     cells, lock,
     get: () => JSON.parse(ctx.doGet()),

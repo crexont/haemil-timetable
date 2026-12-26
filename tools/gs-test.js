@@ -1,4 +1,4 @@
-// apps-script/Code.gs를 가짜 시트로 시험한다. node tools/gs-test.js
+// apps-script/시간표.gs를 가짜 시트로 시험한다. node tools/gs-test.js
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
@@ -47,4 +47,4 @@ gs.lock.held = false;
 assert(!post({ action: 'save', pw: 'edit-pw', rev: 2, data: { students: [] } }).ok);
 assert(!ctx.doPost({ postData: { contents: '{깨짐' } }).ok);
 
-console.log('Code.gs 시험 모두 통과 (VERSION ' + ctx.doGet().version + ')');
+console.log('시간표.gs 시험 모두 통과 (VERSION ' + ctx.doGet().version + ')');
