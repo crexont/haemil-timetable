@@ -171,7 +171,9 @@ function renderTotal() {
   if (state.day !== '전체' && !colsOf(state.day).length) state.day = [...TT.DAYS].find(d => colsOf(d).length);
   const all = document.body.classList.contains('printing') || state.day === '전체';
   const days = [...TT.DAYS].filter(d => all || d === state.day).map(d => ({ d, cols: colsOf(d), rows: d === '토' ? sat : wk }));
+  const printing = document.body.classList.contains('printing');
   $('#totalTable').classList.toggle('oneDay', !all);
+  $('#totalTable').classList.toggle('allDay', all && !printing);
   const sat1 = !all && state.day === '토';
   renderDayPick();
   const cell = {}; // `${day}|${col}|${row}` → 수업 목록
@@ -203,7 +205,19 @@ function renderTotal() {
     h += '</tr>';
   }
   $('#totalTable').innerHTML = h + '</tbody>';
+  if (!printing) fitWidth();
 }
+
+// '전체' 보기: 가로 스크롤 없이 화면 너비에 맞춰 줄인다 (인쇄 맞춤은 fitTotal)
+function fitWidth() {
+  const t = $('#totalTable');
+  t.style.zoom = '';
+  if (!t.classList.contains('allDay') || $('#total').hidden) return;
+  const room = t.parentElement.clientWidth;
+  // 0.7배보다 작으면 못 읽어서, 그 아래로는 줄이지 않고 남는 만큼 가로로 넘긴다
+  if (t.scrollWidth > room) t.style.zoom = Math.max(0.7, room / t.scrollWidth).toFixed(4);
+}
+addEventListener('resize', () => fitWidth());
 
 function renderDayPick() {
   const days = [...TT.DAYS].filter(d => colsOf(d).length);
@@ -362,6 +376,7 @@ function sheet(s, edit = false) {
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
   document.querySelectorAll('.view').forEach(v => { v.hidden = v.id !== b.dataset.view; });
+  fitWidth();
 }));
 $('#logout').addEventListener('click', () => {
   // 저장 안 된 변경이 있으면 새로 고침 전에 브라우저가 묻는다 (edit.js beforeunload)

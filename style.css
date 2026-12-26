@@ -298,3 +298,6 @@ dialog:has(.edit) { max-width: 640px; }
   .bar h1 { font-size: 1rem; }
   .oneDay td { min-width: 120px; }
 }
+/* '전체' 보기: 이름은 한 줄에 두 명, 표는 화면 너비에 맞춰 줄임 */
+.allDay td { min-width: 0; }
+.allDay .names { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; gap: 1px 7px; }
