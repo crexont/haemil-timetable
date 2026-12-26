@@ -42,8 +42,8 @@ const Edit = (() => {
 
   // ── 학생 관리 ───────────────────────────────────
   function mVisible() {
-    const q = $('#mq').value.trim(), g = $('#mGrade').value, left = $('#mLeft').checked;
-    return D.students.filter(s => (left || s.active) && (!q || s.name.includes(q)) && (!g || s.grade === g));
+    const q = $('#mq').value.trim(), g = $('#mGrade').value;
+    return D.students.filter(s => (!q || s.name.includes(q)) && (!g || s.grade === g));
   }
 
   function renderManage() {
@@ -53,7 +53,7 @@ const Edit = (() => {
     $('#mGrade').value = keep;
     $('#gradeList').innerHTML = grades.map(g => `<option value="${esc(g)}">`).join('');
     $('#mlist').innerHTML = mVisible().map(s => `<li><label><input type="checkbox" value="${s.id}"${ms.sel.has(s.id) ? ' checked' : ''}>
-      <span class="nm">${esc(s.name)}</span>${s.active ? '' : '<span class="left">퇴원</span>'}<span class="gr">${esc(s.grade)}</span></label></li>`).join('')
+      <span class="nm">${esc(s.name)}</span><span class="gr">${esc(s.grade)}</span></label></li>`).join('')
       || '<li class="nothing">맞는 학생이 없어요.</li>';
     const picked = [...ms.sel].map(S).filter(Boolean);
     $('#mpanel').innerHTML = picked.length === 1 ? studentPanel(picked[0])
@@ -79,8 +79,9 @@ const Edit = (() => {
       <div class="row">
         <label>이름 <input id="sName" value="${esc(s.name)}" required></label>
         <label>학년 <input id="sGrade" value="${esc(s.grade)}" list="gradeList" size="5" required></label>
-        <button type="button" class="btn" id="sActive">${s.active ? '퇴원 처리' : '다시 재원으로'}</button>
         <span class="muted">번호 ${s.id}</span>
+        <button type="button" class="btn" id="sCopy">이 시간표로 새 학생</button>
+        <button type="button" class="btn danger" id="sDel">학생 삭제</button>
       </div>
       <h3>과목별 반</h3>
       <div class="row">${subjects().map(sub => `<label>${esc(sub)} ${classSelect(sub,
@@ -147,15 +148,21 @@ const Edit = (() => {
     };
   }
 
-  function newStudent() {
+  function newStudent(from = '') {
+    const src = from && S(from);
+    const opts = [...D.students].sort((a, b) => a.grade.localeCompare(b.grade, 'ko') || a.name.localeCompare(b.name, 'ko'));
     open(`<h2>학생 추가</h2>
       <label>이름 <input id="nName" required></label>
-      <label>학년 <input id="nGrade" list="gradeList" required size="5"></label>
+      <label>학년 <input id="nGrade" list="gradeList" required size="5" value="${src ? esc(src.grade) : ''}"></label>
+      <label>시간표 복사 <select id="nFrom"><option value="">복사 안 함 (빈 시간표)</option>
+        ${opts.map(s => `<option value="${s.id}"${s.id === from ? ' selected' : ''}>${esc(s.grade)} ${esc(s.name)}</option>`).join('')}</select></label>
+      <p class="muted">같은 반 학생을 고르면 반·예외가 그대로 복사돼요. 복사한 뒤 따로 고칠 수 있어요.</p>
       <p><button value="ok" class="btn">추가</button> <button value="close" class="link" formnovalidate>닫기</button></p>`);
     dlg.onclose = () => {
       if (dlg.returnValue !== 'ok') return;
       const s = { id: TT.nextId('S', D.students, 3), name: $('#nName').value.trim(), grade: $('#nGrade').value.trim(), active: true };
       D.students.push(s);
+      if ($('#nFrom').value) TT.copyAssign(D, $('#nFrom').value, s.id);
       assignOf(s.id);
       ms.sel = new Set([s.id]);
       changed();
@@ -304,7 +311,6 @@ const Edit = (() => {
     ms.sel = new Set([id]);
     $('#mq').value = '';
     $('#mGrade').value = '';
-    if (!S(id).active) $('#mLeft').checked = true;
     $('[data-view=manage]').click();
     renderManage();
   }
@@ -322,13 +328,13 @@ const Edit = (() => {
   }
 
   // ── 이벤트 ──────────────────────────────────────
-  ['#mq', '#mGrade', '#mLeft'].forEach(s => $(s).addEventListener('input', renderManage));
+  ['#mq', '#mGrade'].forEach(s => $(s).addEventListener('input', renderManage));
   $('#mlist').addEventListener('change', e => {
     if (e.target.checked) ms.sel.add(e.target.value); else ms.sel.delete(e.target.value);
     renderManage();
   });
   $('#mNone').addEventListener('click', () => { ms.sel.clear(); renderManage(); });
-  $('#newStudent').addEventListener('click', newStudent);
+  $('#newStudent').addEventListener('click', () => newStudent());
   $('#mpanel').addEventListener('change', e => {
     const t = e.target, sid = [...ms.sel][0];
     if (t.id === 'sName' || t.id === 'sGrade') {
@@ -342,7 +348,12 @@ const Edit = (() => {
   $('#mpanel').addEventListener('click', e => {
     const t = e.target.closest('button'), sid = [...ms.sel][0];
     if (!t) return;
-    if (t.id === 'sActive') { S(sid).active = !S(sid).active; changed(); }
+    if (t.id === 'sCopy') newStudent(sid);
+    else if (t.id === 'sDel') {
+      open(`<h2>학생 삭제: ${esc(nameG(S(sid)))}</h2><p>모든 판에서 이 학생과 시간표가 지워져요. 저장하기 전에는 새로 고침으로 되돌릴 수 있어요.</p>
+        <p class="acts"><button value="yes" class="btn danger">삭제</button> <button value="close" class="link">취소</button></p>`);
+      dlg.onclose = () => { if (dlg.returnValue === 'yes') { TT.deleteStudent(D, sid); ms.sel.delete(sid); state.sel.delete(sid); changed(); } };
+    }
     else if (t.id === 'clearEx') { TT.clearExceptions(assignOf(sid)); changed(); }
     else if (t.dataset.undo) { TT.undo(assignOf(sid), t.dataset.undo); changed(); }
     else if (t.id === 'addBtn') { TT.addLesson(P, assignOf(sid), $('#addSel').value); changed(); }

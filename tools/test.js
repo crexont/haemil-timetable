@@ -65,4 +65,16 @@ assert.strictEqual(TT.nextId('S', [{ id: 'S009' }, { id: 'S079' }], 3), 'S080');
   TT.setStatus(D2, P2, '사용 중');
   assert.deepStrictEqual(D2.pans.map(p => p.status), ['작성 중', '사용 중'], '사용 중은 한 판만');
 }
+// 신규생 시간표 복사, 학생 삭제
+{
+  const D3 = fresh(); TT.copyPan(D3, D3.pans[0]);
+  const src = D3.students.find(x => D3.pans[0].assign[x.id].swap.length) || D3.students[0];
+  D3.students.push({ id: 'S999', name: '새', grade: src.grade, active: true });
+  TT.copyAssign(D3, src.id, 'S999');
+  for (const p of D3.pans) assert.deepStrictEqual(ids(p, 'S999'), ids(p, src.id), '시간표 복사');
+  D3.pans[0].assign.S999.classes = [];
+  assert(D3.pans[0].assign[src.id].classes.length, '복사한 뒤 고쳐도 원래 학생은 그대로');
+  TT.deleteStudent(D3, src.id);
+  assert(!D3.students.some(x => x.id === src.id) && D3.pans.every(p => !p.assign[src.id]), '학생 삭제');
+}
 console.log('고치기 시험 모두 통과');

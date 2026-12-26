@@ -155,9 +155,22 @@
     pan.status = status;
   }
 
+  // 학생 삭제: 모든 판의 배정까지 지운다
+  function deleteStudent(data, sid) {
+    data.students = data.students.filter(s => s.id !== sid);
+    for (const p of data.pans) delete p.assign[sid];
+  }
+
+  // 신규생: 다른 학생의 반·예외를 모든 판에서 그대로 복사
+  function copyAssign(data, from, to) {
+    for (const p of data.pans) {
+      p.assign[to] = p.assign[from] ? JSON.parse(JSON.stringify(p.assign[from])) : { classes: [], remove: [], add: [], swap: [] };
+    }
+  }
+
   const api = {
     DAYS, byTime, studentLessons, lessonStudents, hm, baseIds, prune, setClass, addLesson, removeLesson,
-    swapLesson, undo, clearExceptions, deleteLesson, deleteClass, warnings, nextId, copyPan, setStatus,
+    swapLesson, undo, clearExceptions, deleteLesson, deleteClass, warnings, nextId, copyPan, setStatus, deleteStudent, copyAssign,
   };
   if (typeof module !== 'undefined') module.exports = api;
   else root.TT = api;
