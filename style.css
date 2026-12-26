@@ -39,7 +39,7 @@ main { padding: 16px 24px 40px; }
 
 /* ── 통합 시간표 ── */
 .scroll { overflow-x: auto; }
-.board { border-collapse: collapse; font-size: 11px; line-height: 1.35; min-width: 100%; }
+.board { word-break: keep-all; border-collapse: collapse; font-size: 11px; line-height: 1.35; min-width: 100%; }
 .board th, .board td { border: 1px solid var(--line); vertical-align: top; }
 .board thead th { background: var(--board); color: #fff; font-weight: 500; padding: 4px 3px; }
 .board thead .day { font-size: 14px; font-weight: 700; letter-spacing: .1em; border-left: 2px solid #fff; }
@@ -122,3 +122,31 @@ dialog form > button { padding: 6px 18px; border: 1px solid var(--line-strong); 
   .sheet, .sheet.nosat { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ── 인쇄 (A4 가로). 크기 규칙은 .printing에 두어 인쇄 직전 JS가 같은 모양으로 잴 수 있게 함 ── */
+.print { padding: 5px 12px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--wash); cursor: pointer; font-size: .85rem; }
+.tools { display: flex; align-items: center; gap: 16px; }
+.pick .print { align-self: flex-start; }
+@page { size: A4 landscape; margin: 7mm; }
+.printing main { padding: 0; }
+.printing .bar { padding: 0 0 4px; border: 0; }
+.printing .board { min-width: 0; table-layout: fixed; }
+.printing .board td { min-width: 0; }
+.printing .board .corner, .printing .board .time { width: 34px; }
+.printing .names span { white-space: normal; }
+.printing #person:not([hidden]) { display: block; }
+.printing .sheets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7mm 5mm; }
+.printing .sheet, .printing .sheet.nosat { width: auto; break-inside: avoid; }
+.printing .sheet h2 { font-size: 10px; }
+.printing .sheet .who { font-size: 11px; }
+.printing .sheet table { font-size: 9px; }
+.printing .sheet th, .printing .sheet td { height: 30px; }
+.printing .sheet .time { font-size: 8px; }
+.printing .sheet td small { font-size: 7px; }
+.printing .sheet .foot { font-size: 9px; margin-top: 3px; }
+@media print {
+  .tabs, .source, .tools, .pick, dialog, .print { display: none !important; }
+  .scroll { overflow: visible; }
+  .lesson:hover { background: none; }
+  body:has(#person:not([hidden])) .bar { display: none; }
+}

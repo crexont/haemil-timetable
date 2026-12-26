@@ -114,6 +114,7 @@ function renderTotal() {
   for (const x of days) for (const c of x.cols) h += `<th class="col">${c}</th>`;
   h += '</tr></thead><tbody>';
   for (let i = 0; i < rowsN; i++) {
+    if (!days.some(x => x.cols.some(c => cell[`${x.d}|${c}|${i}`] && x.rows[i]))) continue; // 수업 없는 줄은 뺀다
     h += `<tr><th class="time">${wk[i] ? TT.hm(wk[i][0]) + '<br>' + TT.hm(wk[i][1]) : ''}</th>`;
     for (const x of days) {
       if (x.d === '토') h += `<th class="time">${sat[i] ? TT.hm(sat[i][0]) + '<br>' + TT.hm(sat[i][1]) : ''}</th>`;
@@ -276,4 +277,40 @@ $('#list').addEventListener('change', e => {
 $('#selAll').addEventListener('click', () => { visible().forEach(s => state.sel.add(s.id)); renderList(); renderSheets(); });
 $('#selNone').addEventListener('click', () => { state.sel.clear(); renderList(); renderSheets(); });
 
-load();
+// ── 인쇄 ──────────────────────────────────────────
+// A4 가로(297×210mm, 여백 7mm) 안쪽을 CSS px로. 통합은 이름이 잘리지 않게 글자를 줄여 한 장에 맞춘다.
+const PAGE_W = 283 * 96 / 25.4, PAGE_H = 196 * 96 / 25.4;
+function fitTotal() {
+  const t = $('#totalTable');
+  const room = PAGE_H - $('#title').getBoundingClientRect().height - 8;
+  let lo = 0.2, hi = 1;
+  for (let k = 0; k < 14; k++) {
+    const z = (lo + hi) / 2;
+    t.style.zoom = 1;
+    t.style.width = PAGE_W / z + 'px';
+    if (t.getBoundingClientRect().height * z <= room * 0.98) lo = z; else hi = z;
+  }
+  // 확대·축소하면 글자 줄바꿈이 조금 달라지므로 실제 높이를 다시 재서 넘치면 더 줄인다
+  for (let k = 0; k < 20; k++, lo *= 0.97) {
+    t.style.width = PAGE_W / lo + 'px';
+    t.style.zoom = lo;
+    if (t.getBoundingClientRect().height <= room) break;
+  }
+}
+function beforePrint() {
+  document.body.classList.add('printing');
+  if (!$('#total').hidden) fitTotal();
+}
+function afterPrint() {
+  document.body.classList.remove('printing');
+  $('#totalTable').style.width = $('#totalTable').style.zoom = '';
+}
+addEventListener('beforeprint', beforePrint);
+addEventListener('afterprint', afterPrint);
+document.querySelectorAll('.print').forEach(b => b.addEventListener('click', () => print()));
+
+// 인쇄 모양 확인용 주소: #person(개인별, 보이는 학생 모두), #print(인쇄 맞춤 미리 적용)
+load().then(() => document.fonts.ready).then(() => {
+  if (location.hash.includes('person')) { $('[data-view=person]').click(); $('#selAll').click(); }
+  if (location.hash.includes('print')) beforePrint();
+});
