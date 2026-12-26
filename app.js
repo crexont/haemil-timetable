@@ -27,7 +27,7 @@ let D, P, members, dupNames;
 const state = { hide: false, sel: new Set() };
 
 // 구글 시트 웹 앱 주소. 비밀번호는 코드·주소에 넣지 않고 화면에서 입력받는다.
-const SCRIPT_URL = '';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyGuTMHyiuRnYsEX2MxNV7GAnfNSZ27J_gRbmDWyj4hI0M629ecThX5-f7ZDBnVsAT7Fg/exec';
 const qs = new URLSearchParams(location.search);
 const onThisPc = ['127.0.0.1', 'localhost'].includes(location.hostname);
 // 내 컴퓨터에서 확인할 때만: ?api=가짜 웹 앱 주소

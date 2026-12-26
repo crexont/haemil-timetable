@@ -222,4 +222,4 @@ dialog:has(.edit) { max-width: 640px; }
 .login .row { display: flex; gap: 8px; margin-top: 14px; }
 .login input { flex: 1; padding: 7px 9px; border: 1px solid var(--line-strong); border-radius: 4px; font-size: 1rem; }
 .login #loginMsg { min-height: 1.4em; font-size: .9rem; }
-.tabs button[hidden] { display: none; }
+.tabs[hidden], .tabs button[hidden] { display: none; }
