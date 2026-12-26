@@ -26,8 +26,30 @@ const MUNPUL = new Set(['수문풀', '영문풀', 'TEST']); // 반 전체가 오
 let D, P, members, dupNames;
 const state = { hide: false, sel: new Set() };
 
+// 구글 시트 웹 앱 주소. 비밀번호는 코드·주소에 넣지 않고 화면에서 입력받는다.
+const SCRIPT_URL = '';
+const qs = new URLSearchParams(location.search);
+const onThisPc = ['127.0.0.1', 'localhost'].includes(location.hostname);
+// 내 컴퓨터에서 확인할 때만: ?api=가짜 웹 앱 주소
+const API = onThisPc && qs.get('api') || SCRIPT_URL;
+// 웹 앱이 없거나 ?local이면 이 컴퓨터의 파일로 연다 (고친 내용은 파일로 저장)
+const LOCAL = !API || qs.has('local');
+const auth = { pw: '', role: LOCAL ? 'edit' : '', rev: 0 };
+const canEdit = () => auth.role === 'edit';
+
+function api(body) {
+  return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(r => r.json());
+}
+
 async function load() {
-  // 4단계까지는 내 컴퓨터에서만: private/data.json(실제 이름)이 있으면 쓰고, 없으면 가짜 이름 예시
+  if (!LOCAL) {
+    $('main').hidden = $('.tabs').hidden = true;
+    $('#login').hidden = false;
+    $('#pw').focus();
+    return;
+  }
+  // 이 컴퓨터에서: private/data.json(실제 이름)이 있으면 쓰고, 없으면 가짜 이름 예시
   for (const [url, note] of [['private/data.json', ''], ['data/sample.json', '예시 데이터 (가짜 이름)']]) {
     try {
       const r = await fetch(url, { cache: 'no-store' });
@@ -38,9 +60,36 @@ async function load() {
     $('#source').textContent = '데이터를 불러오지 못했어요. 폴더에서 로컬 서버를 켜고 다시 여세요.';
     return;
   }
+  start();
+}
+
+async function login(pw) {
+  $('#loginMsg').textContent = '여는 중…';
+  let r;
+  try { r = await api({ action: 'load', pw }); } catch (e) { r = { error: '웹 앱에 연결하지 못했어요. 인터넷 연결을 확인하세요.' }; }
+  if (!r.ok) { $('#loginMsg').textContent = r.error; return; }
+  if (!r.data) { $('#loginMsg').textContent = '시트에 아직 데이터가 없어요. 처음 데이터를 올린 뒤 다시 여세요.'; return; }
+  Object.assign(auth, { pw, role: r.role, rev: r.rev });
+  D = r.data;
+  $('#login').hidden = true;
+  $('main').hidden = $('.tabs').hidden = false;
+  $('#source').textContent = canEdit() ? '' : '보기 전용';
+  start();
+}
+
+// 다른 사람이 먼저 고쳤을 때: 시트의 최신 내용으로 바꾼다 (이 화면에서 고친 것은 버림)
+async function reloadData() {
+  const r = await api({ action: 'load', pw: auth.pw });
+  if (!r.ok) throw new Error(r.error);
+  auth.rev = r.rev;
+  D = r.data;
+  start();
+}
+
+function start() {
   P = D.pans.find(p => p.status === '사용 중') || D.pans[0];
-  const first = D.students.find(s => s.active);
-  if (first) state.sel.add(first.id);
+  if (!state.sel.size) { const first = D.students.find(s => s.active); if (first) state.sel.add(first.id); }
+  for (const v of ['manage', 'lessons', 'warn']) $(`[data-view=${v}]`).hidden = !canEdit();
   renderAll();
 }
 
@@ -287,10 +336,11 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
   document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
   document.querySelectorAll('.view').forEach(v => { v.hidden = v.id !== b.dataset.view; });
 }));
+$('#loginForm').addEventListener('submit', e => { e.preventDefault(); login($('#pw').value); });
 $('#hideNames').addEventListener('change', e => { state.hide = e.target.checked; renderTotal(); });
 $('#totalTable').addEventListener('click', e => {
   const b = e.target.closest('.lesson');
-  if (b) (typeof Edit !== 'undefined' ? Edit.lesson : showLesson)(b.dataset.id);
+  if (b) (canEdit() ? Edit.lesson : showLesson)(b.dataset.id);
 });
 ['#q', '#fGrade', '#fClass'].forEach(s => $(s).addEventListener('input', renderList));
 $('#list').addEventListener('change', e => {

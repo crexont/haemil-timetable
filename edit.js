@@ -1,6 +1,6 @@
 // 강서해밀 시간표 — 고치는 화면 (학생 관리, 수업·반 관리, 확인할 것)
 // 데이터는 js/timetable.js의 함수로만 바꾸고, 바꾼 뒤 renderAll()로 모든 화면을 다시 그린다.
-// shortcut: 5단계 전까지는 브라우저 안에서만 바뀜 → '변경 내용 파일로 저장'으로 data.json을 내려받는다.
+// 저장: 웹 앱이 있으면 구글 시트로(불러온 뒤 다른 사람이 먼저 고쳤으면 덮어쓰지 않음), 없으면 data.json 내려받기.
 const Edit = (() => {
   const FAM_COLS = { 수학: ['수학', '수문풀', 'TEST'], 영어: ['영어', '영문풀'], 국어: ['국어'], 과학: ['과학'] };
   const SUBJECTS = ['수학', '영어', '국어', '과학'];
@@ -24,6 +24,7 @@ const Edit = (() => {
 
   function render() {
     $('#saveFile').hidden = !dirty;
+    $('#saveFile').textContent = LOCAL ? '변경 내용 파일로 저장' : '저장';
     $('#dirty').textContent = dirty ? `저장 안 된 변경 ${dirty}건` : '';
     renderManage();
     renderLessons();
@@ -335,7 +336,30 @@ const Edit = (() => {
     if (t?.dataset.stu) goStudent(t.dataset.stu);
     else if (t?.dataset.lesson) lesson(t.dataset.lesson);
   });
-  $('#saveFile').addEventListener('click', saveFile);
+  async function save() {
+    if (LOCAL) return saveFile();
+    const btn = $('#saveFile');
+    btn.disabled = true;
+    $('#dirty').textContent = '저장 중…';
+    let r;
+    try { r = await api({ action: 'save', pw: auth.pw, rev: auth.rev, data: D }); } catch (e) { r = { error: '저장하지 못했어요. 인터넷 연결을 확인하고 다시 저장하세요.' }; }
+    btn.disabled = false;
+    if (r.ok) { auth.rev = r.rev; dirty = 0; render(); return; }
+    render();
+    if (r.error === 'conflict') {
+      open(`<h2>${esc(r.message)}</h2>
+        <p>새로 불러오면 이 화면에서 고친 ${dirty}건은 사라져요. 필요하면 먼저 적어 두세요.</p>
+        <p class="acts"><button value="reload" class="btn">새로 불러오기</button> <button value="close" class="link">닫기</button></p>`);
+      dlg.onclose = async () => {
+        if (dlg.returnValue !== 'reload') return;
+        dirty = 0;
+        try { await reloadData(); } catch (e) { open(`<h2>불러오지 못했어요</h2><p>${esc(e.message)}</p><button class="btn">닫기</button>`); }
+      };
+    } else {
+      open(`<h2>저장하지 못했어요</h2><p>${esc(r.error)}</p><button class="btn">닫기</button>`);
+    }
+  }
+  $('#saveFile').addEventListener('click', save);
   addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
 
   return { render, lesson };
