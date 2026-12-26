@@ -20,7 +20,7 @@ assert.deepStrictEqual(post({ action: 'save', pw: 'edit-pw', rev: 0, data }), { 
 const got = post({ action: 'load', pw: 'view-pw' });
 assert.strictEqual(got.role, 'view');
 assert.strictEqual(got.rev, 1);
-assert.deepStrictEqual(got.data, data, '쪼개 저장해도 그대로');
+assert.deepStrictEqual(post({ action: 'load', pw: 'edit-pw' }).data, data, '쪼개 저장해도 그대로');
 assert(cells.slice(1).every(c => c.startsWith('j')));
 
 // 틀린 비밀번호로 저장하거나 읽으면 데이터 없음
@@ -47,4 +47,12 @@ gs.lock.held = false;
 assert(!post({ action: 'save', pw: 'edit-pw', rev: 2, data: { students: [] } }).ok);
 assert(!ctx.doPost({ postData: { contents: '{깨짐' } }).ok);
 
+// 전화번호는 보기용에 안 준다
+{
+  const cur = post({ action: 'load', pw: 'edit-pw' });
+  const d2 = cur.data; d2.students[0].phone = '010-0000-0000'; d2.students[0].parent = '010-1111-1111';
+  assert(post({ action: 'save', pw: 'edit-pw', rev: cur.rev, data: d2 }).ok);
+  assert(!JSON.stringify(post({ action: 'load', pw: 'view-pw' })).includes('010-'), '보기용엔 전화번호 없음');
+  assert.strictEqual(post({ action: 'load', pw: 'edit-pw' }).data.students[0].parent, '010-1111-1111');
+}
 console.log('시간표.gs 시험 모두 통과 (VERSION ' + ctx.doGet().version + ')');

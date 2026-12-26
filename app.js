@@ -24,7 +24,8 @@ const SAT_ORDER = ['TEST', '수학', '수문풀', '영문풀', '영어', '국어
 const MUNPUL = new Set(['수문풀', '영문풀', 'TEST']); // 반 전체가 오면 반 이름만 쓰는 열
 
 let D, P, members, dupNames;
-const state = { hide: false, sel: new Set(), pan: '' };
+// 화면에서는 한 요일씩 크게(오늘 요일부터), 인쇄는 늘 모든 요일
+const state = { hide: false, sel: new Set(), pan: '', day: '월화수목금토'['0123456'.indexOf(new Date().getDay()) - 1] || '월' };
 
 // 구글 시트 웹 앱 주소. 비밀번호는 코드·주소에 넣지 않고 화면에서 입력받는다.
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyGuTMHyiuRnYsEX2MxNV7GAnfNSZ27J_gRbmDWyj4hI0M629ecThX5-f7ZDBnVsAT7Fg/exec';
@@ -167,15 +168,20 @@ function colsOf(day) {
 function renderTotal() {
   const attend = TT.lessonStudents(P, D.students);
   const wk = P.rows.weekday, sat = P.rows.sat;
-  const days = [...TT.DAYS].map(d => ({ d, cols: colsOf(d), rows: d === '토' ? sat : wk }));
+  if (state.day !== '전체' && !colsOf(state.day).length) state.day = [...TT.DAYS].find(d => colsOf(d).length);
+  const all = document.body.classList.contains('printing') || state.day === '전체';
+  const days = [...TT.DAYS].filter(d => all || d === state.day).map(d => ({ d, cols: colsOf(d), rows: d === '토' ? sat : wk }));
+  $('#totalTable').classList.toggle('oneDay', !all);
+  const sat1 = !all && state.day === '토';
+  renderDayPick();
   const cell = {}; // `${day}|${col}|${row}` → 수업 목록
   for (const l of P.lessons) {
     if (l.col === '기타') continue;
     const k = `${l.day}|${l.col}|${rowOf(l.day === '토' ? sat : wk, l)}`;
     (cell[k] = cell[k] || []).push(l);
   }
-  const rowsN = Math.max(wk.length, sat.length);
-  let h = '<thead><tr><th class="corner" rowspan="2">시간</th>';
+  const rowsN = sat1 ? sat.length : all ? Math.max(wk.length, sat.length) : wk.length;
+  let h = sat1 ? '<thead><tr>' : '<thead><tr><th class="corner" rowspan="2">시간</th>';
   for (const x of days) {
     if (x.d === '토') h += '<th class="corner" rowspan="2">토 시간</th>';
     if (x.cols.length) h += `<th class="day" colspan="${x.cols.length}">${x.d}</th>`;
@@ -185,7 +191,8 @@ function renderTotal() {
   h += '</tr></thead><tbody>';
   for (let i = 0; i < rowsN; i++) {
     if (!days.some(x => x.cols.some(c => cell[`${x.d}|${c}|${i}`] && x.rows[i]))) continue; // 수업 없는 줄은 뺀다
-    h += `<tr><th class="time">${wk[i] ? TT.hm(wk[i][0]) + '<br>' + TT.hm(wk[i][1]) : ''}</th>`;
+    if (!sat1) h += `<tr><th class="time">${wk[i] ? TT.hm(wk[i][0]) + '<br>' + TT.hm(wk[i][1]) : ''}</th>`;
+    else h += '<tr>';
     for (const x of days) {
       if (x.d === '토') h += `<th class="time">${sat[i] ? TT.hm(sat[i][0]) + '<br>' + TT.hm(sat[i][1]) : ''}</th>`;
       for (const c of x.cols) {
@@ -196,6 +203,12 @@ function renderTotal() {
     h += '</tr>';
   }
   $('#totalTable').innerHTML = h + '</tbody>';
+}
+
+function renderDayPick() {
+  const days = [...TT.DAYS].filter(d => colsOf(d).length);
+  $('#dayPick').innerHTML = [...days, '전체'].map(d =>
+    `<button type="button" data-day="${d}" aria-pressed="${d === state.day}">${d}</button>`).join('');
 }
 
 function totalCell(ls, attend, row, munpul) {
@@ -356,6 +369,10 @@ $('#logout').addEventListener('click', () => {
   location.reload();
 });
 $('#loginForm').addEventListener('submit', e => { e.preventDefault(); login($('#pw').value); });
+$('#dayPick').addEventListener('click', e => {
+  const b = e.target.closest('[data-day]');
+  if (b) { state.day = b.dataset.day; renderTotal(); }
+});
 $('#hideNames').addEventListener('change', e => { state.hide = e.target.checked; renderTotal(); });
 $('#totalTable').addEventListener('click', e => {
   const b = e.target.closest('.lesson');
@@ -391,11 +408,13 @@ function fitTotal() {
 }
 function beforePrint() {
   document.body.classList.add('printing');
+  renderTotal();
   if (!$('#total').hidden) fitTotal();
 }
 function afterPrint() {
   document.body.classList.remove('printing');
   $('#totalTable').style.width = $('#totalTable').style.zoom = '';
+  renderTotal();
 }
 addEventListener('beforeprint', beforePrint);
 addEventListener('afterprint', afterPrint);

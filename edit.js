@@ -75,13 +75,19 @@ const Edit = (() => {
       ...a.swap.map(w => ({ id: w.to, t: `바꾸기: ${lessonText(L(w.from))} → ${lessonText(L(w.to))}` })),
       ...a.add.map(id => ({ id, t: `추가: ${lessonText(L(id))}` })),
     ];
+    const tel = (label, v) => v ? `<p><span>${label}</span><a href="tel:${esc(v.replace(/[^\d+]/g, ''))}">${esc(v)}</a></p>` : '';
     return `<div class="stu">
+      <div class="stuHead"><p class="who2">${esc(s.name)} <span class="muted">${esc(s.grade)}</span></p>
+        <button type="button" class="btn" id="sCopy">이 시간표로 새 학생</button>
+        <button type="button" class="btn danger" id="sDel">학생 삭제</button></div>
+      ${s.phone || s.parent ? `<div class="contact">${tel('학생', s.phone)}${tel('부모님', s.parent)}</div>` : ''}
+      <h3>정보</h3>
       <div class="row">
         <label>이름 <input id="sName" value="${esc(s.name)}" required></label>
         <label>학년 <input id="sGrade" value="${esc(s.grade)}" list="gradeList" size="5" required></label>
+        <label>학생 전화 <input id="sPhone" type="tel" value="${esc(s.phone || '')}" placeholder="010-0000-0000"></label>
+        <label>부모님 전화 <input id="sParent" type="tel" value="${esc(s.parent || '')}" placeholder="010-0000-0000"></label>
         <span class="muted">번호 ${s.id}</span>
-        <button type="button" class="btn" id="sCopy">이 시간표로 새 학생</button>
-        <button type="button" class="btn danger" id="sDel">학생 삭제</button>
       </div>
       <h3>과목별 반</h3>
       <div class="row">${subjects().map(sub => `<label>${esc(sub)} ${classSelect(sub,
@@ -157,7 +163,7 @@ const Edit = (() => {
       <label>시간표 복사 <select id="nFrom"><option value="">복사 안 함 (빈 시간표)</option>
         ${opts.map(s => `<option value="${s.id}"${s.id === from ? ' selected' : ''}>${esc(s.grade)} ${esc(s.name)}</option>`).join('')}</select></label>
       <p class="muted">같은 반 학생을 고르면 반·예외가 그대로 복사돼요. 복사한 뒤 따로 고칠 수 있어요.</p>
-      <p><button value="ok" class="btn">추가</button> <button value="close" class="link" formnovalidate>닫기</button></p>`);
+      <p><button value="ok" class="btn primary">추가</button> <button value="close" class="link" formnovalidate>닫기</button></p>`);
     dlg.onclose = () => {
       if (dlg.returnValue !== 'ok') return;
       const s = { id: TT.nextId('S', D.students, 3), name: $('#nName').value.trim(), grade: $('#nGrade').value.trim(), active: true };
@@ -200,7 +206,7 @@ const Edit = (() => {
       <h3>이 수업이 든 반</h3>
       <div class="checks">${P.classes.map(c => `<label><input type="checkbox" data-cls="${c.id}"${id && c.lessons.includes(id) ? ' checked' : ''}> ${esc(c.name)}</label>`).join('')}</div>
       ${id ? `<h3>듣는 학생 ${studs.length}명</h3><ol class="roster">${studs.map(s => `<li>${esc(s.name)} <small>${esc(s.grade)}</small></li>`).join('')}</ol>` : ''}
-      <p class="acts"><button value="save" class="btn">저장</button>
+      <p class="acts"><button value="save" class="btn primary">저장</button>
         ${id ? '<button value="del" class="btn danger" formnovalidate>삭제</button>' : ''}
         <button value="close" class="link" formnovalidate>닫기</button></p>`);
     dlg.onclose = () => {
@@ -234,7 +240,7 @@ const Edit = (() => {
       <h3>반 수업 ${cols ? `(${cols.join('·')}·기타 열)` : ''}</h3>
       <div class="checks">${cand.map(l => `<label><input type="checkbox" data-les="${l.id}"${c.lessons.includes(l.id) ? ' checked' : ''}> ${esc(lessonText(l))}</label>`).join('')}</div>
       ${id ? `<h3>학생 ${mem.length}명</h3><p class="muted">${mem.map(s => esc(nameG(s))).join(', ') || '없음'}</p>` : ''}
-      <p class="acts"><button value="save" class="btn">저장</button>
+      <p class="acts"><button value="save" class="btn primary">저장</button>
         ${id ? '<button value="del" class="btn danger" formnovalidate>삭제</button>' : ''}
         <button value="close" class="link" formnovalidate>닫기</button></p>`);
     dlg.onclose = () => {
@@ -263,7 +269,7 @@ const Edit = (() => {
       <p class="muted">보기용 비밀번호로는 '사용 중'인 판만 보여요. 사용 중은 한 판만 둘 수 있어요.</p>
       <h3>새 학기</h3>
       <p class="muted">이 판의 수업·반·학생 배정을 통째로 복사해 '작성 중' 판을 만들어요. 복사한 판을 고쳐도 이 판은 그대로예요.</p>
-      <p class="acts"><button value="save" class="btn">저장</button>
+      <p class="acts"><button value="save" class="btn primary">저장</button>
         <button value="copy" class="btn" formnovalidate>이 판 복사해서 새 판</button>
         <button value="close" class="link" formnovalidate>닫기</button></p>`);
     dlg.onclose = () => {
@@ -337,7 +343,8 @@ const Edit = (() => {
   $('#newStudent').addEventListener('click', () => newStudent());
   $('#mpanel').addEventListener('change', e => {
     const t = e.target, sid = [...ms.sel][0];
-    if (t.id === 'sName' || t.id === 'sGrade') {
+    if (t.id === 'sPhone' || t.id === 'sParent') S(sid)[t.id === 'sPhone' ? 'phone' : 'parent'] = t.value.trim();
+    else if (t.id === 'sName' || t.id === 'sGrade') {
       if (!t.value.trim()) return;
       S(sid)[t.id === 'sName' ? 'name' : 'grade'] = t.value.trim();
     } else if (t.dataset.subj) TT.setClass(P, assignOf(sid), t.dataset.subj, t.value);

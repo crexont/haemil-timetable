@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261226n">
+<link rel="stylesheet" href="style.css?v=20261226s">
 </head>
 <body>
 <header class="bar">
@@ -39,6 +39,7 @@
 <main>
   <section id="total" class="view">
     <div class="tools">
+      <div id="dayPick" class="seg" role="group" aria-label="요일"></div>
       <label class="switch"><input type="checkbox" id="hideNames"> 이름 숨기고 반만 보기</label>
       <button type="button" class="print">통합 시간표 인쇄</button>
     </div>
@@ -63,7 +64,7 @@
   </section>
   <section id="manage" class="view" hidden>
     <aside class="pick">
-      <button type="button" id="newStudent" class="btn">학생 추가</button>
+      <button type="button" id="newStudent" class="btn primary">학생 추가</button>
       <input id="mq" type="search" placeholder="이름 검색" aria-label="이름 검색">
       <select id="mGrade" aria-label="학년"></select>
       <button type="button" id="mNone" class="link">고른 것 지우기</button>
@@ -91,8 +92,8 @@
 
 <dialog id="info"></dialog>
 
-<script src="js/timetable.js?v=20261226n"></script>
-<script src="app.js?v=20261226n"></script>
-<script src="edit.js?v=20261226n"></script>
+<script src="js/timetable.js?v=20261226s"></script>
+<script src="app.js?v=20261226s"></script>
+<script src="edit.js?v=20261226s"></script>
 </body>
 </html>

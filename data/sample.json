@@ -2,477 +2,617 @@
  "students": [
   {
    "id": "S001",
-   "name": "가온",
+   "name": "김가온",
    "grade": "초6",
    "active": true
   },
   {
    "id": "S002",
-   "name": "나온",
+   "name": "이나온",
    "grade": "중1",
    "active": true
   },
   {
    "id": "S003",
-   "name": "다온",
+   "name": "박다온",
    "grade": "중1",
    "active": true
   },
   {
    "id": "S004",
-   "name": "마온",
+   "name": "정마온",
    "grade": "중1",
    "active": true
   },
   {
    "id": "S005",
-   "name": "바온",
+   "name": "강바온",
    "grade": "중1",
    "active": true
   },
   {
    "id": "S006",
-   "name": "사온",
+   "name": "조사온",
    "grade": "중2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0006",
+   "parent": "010-9999-0006"
   },
   {
    "id": "S007",
-   "name": "아온",
+   "name": "윤아온",
    "grade": "중1",
    "active": true
   },
   {
    "id": "S008",
-   "name": "자온",
+   "name": "장자온",
    "grade": "중1",
    "active": true
   },
   {
    "id": "S009",
-   "name": "차온",
+   "name": "임차온",
    "grade": "중1",
    "active": true
   },
   {
    "id": "S010",
-   "name": "카온",
+   "name": "김카온",
    "grade": "중1",
    "active": true
   },
   {
    "id": "S011",
-   "name": "타온",
+   "name": "이타온",
    "grade": "중2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0011",
+   "parent": "010-9999-0011"
   },
   {
    "id": "S012",
-   "name": "파온",
+   "name": "박파온",
    "grade": "중2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0012",
+   "parent": "010-9999-0012"
   },
   {
    "id": "S013",
-   "name": "하온",
+   "name": "최하온",
    "grade": "중2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0013",
+   "parent": "010-9999-0013"
   },
   {
    "id": "S014",
-   "name": "가린",
+   "name": "이가린",
    "grade": "중2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0014",
+   "parent": "010-9999-0014"
   },
   {
    "id": "S015",
-   "name": "나린",
+   "name": "박나린",
    "grade": "중2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0015",
+   "parent": "010-9999-0015"
   },
   {
    "id": "S016",
-   "name": "다린",
+   "name": "최다린",
    "grade": "중2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0016",
+   "parent": "010-9999-0016"
   },
   {
    "id": "S017",
-   "name": "라린",
+   "name": "정라린",
    "grade": "중3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0017",
+   "parent": "010-9999-0017"
   },
   {
    "id": "S018",
-   "name": "마린",
+   "name": "강마린",
    "grade": "중3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0018",
+   "parent": "010-9999-0018"
   },
   {
    "id": "S019",
-   "name": "바린",
+   "name": "조바린",
    "grade": "중2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0019",
+   "parent": "010-9999-0019"
   },
   {
    "id": "S020",
-   "name": "사린",
+   "name": "윤사린",
    "grade": "중2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0020",
+   "parent": "010-9999-0020"
   },
   {
    "id": "S021",
-   "name": "자린",
+   "name": "임자린",
    "grade": "중2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0021",
+   "parent": "010-9999-0021"
   },
   {
    "id": "S022",
-   "name": "차린",
+   "name": "김차린",
    "grade": "중3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0022",
+   "parent": "010-9999-0022"
   },
   {
    "id": "S023",
-   "name": "카린",
+   "name": "이카린",
    "grade": "중3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0023",
+   "parent": "010-9999-0023"
   },
   {
    "id": "S024",
-   "name": "타린",
+   "name": "박타린",
    "grade": "중3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0024",
+   "parent": "010-9999-0024"
   },
   {
    "id": "S025",
-   "name": "파린",
+   "name": "최파린",
    "grade": "중3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0025",
+   "parent": "010-9999-0025"
   },
   {
    "id": "S026",
-   "name": "하린",
+   "name": "정하린",
    "grade": "중3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0026",
+   "parent": "010-9999-0026"
   },
   {
    "id": "S027",
-   "name": "가솔",
+   "name": "박가솔",
    "grade": "중3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0027",
+   "parent": "010-9999-0027"
   },
   {
    "id": "S028",
-   "name": "나솔",
+   "name": "최나솔",
    "grade": "중3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0028",
+   "parent": "010-9999-0028"
   },
   {
    "id": "S029",
-   "name": "다솔",
+   "name": "정다솔",
    "grade": "중3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0029",
+   "parent": "010-9999-0029"
   },
   {
    "id": "S030",
-   "name": "라솔",
+   "name": "강라솔",
    "grade": "중2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0030",
+   "parent": "010-9999-0030"
   },
   {
    "id": "S031",
-   "name": "마솔",
+   "name": "조마솔",
    "grade": "중3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0031",
+   "parent": "010-9999-0031"
   },
   {
    "id": "S032",
-   "name": "바솔",
+   "name": "윤바솔",
    "grade": "중3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0032",
+   "parent": "010-9999-0032"
   },
   {
    "id": "S033",
-   "name": "사솔",
+   "name": "장사솔",
    "grade": "중3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0033",
+   "parent": "010-9999-0033"
   },
   {
    "id": "S034",
-   "name": "아솔",
+   "name": "임아솔",
    "grade": "중3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0034",
+   "parent": "010-9999-0034"
   },
   {
    "id": "S035",
-   "name": "자솔",
+   "name": "김자솔",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0035",
+   "parent": "010-9999-0035"
   },
   {
    "id": "S036",
-   "name": "차솔",
+   "name": "이차솔",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0036",
+   "parent": "010-9999-0036"
   },
   {
    "id": "S037",
-   "name": "카솔",
+   "name": "박카솔",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0037",
+   "parent": "010-9999-0037"
   },
   {
    "id": "S038",
-   "name": "다린",
+   "name": "최타솔",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0038",
+   "parent": "010-9999-0038"
   },
   {
    "id": "S039",
-   "name": "타솔",
+   "name": "정파솔",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0039",
+   "parent": "010-9999-0039"
   },
   {
    "id": "S040",
-   "name": "파솔",
+   "name": "강하솔",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0040",
+   "parent": "010-9999-0040"
   },
   {
    "id": "S041",
-   "name": "하솔",
+   "name": "최가별",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0041",
+   "parent": "010-9999-0041"
   },
   {
    "id": "S042",
-   "name": "가별",
+   "name": "정나별",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0042",
+   "parent": "010-9999-0042"
   },
   {
    "id": "S043",
-   "name": "나별",
+   "name": "강다별",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0043",
+   "parent": "010-9999-0043"
   },
   {
    "id": "S044",
-   "name": "다별",
+   "name": "조라별",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0044",
+   "parent": "010-9999-0044"
   },
   {
    "id": "S045",
-   "name": "라별",
+   "name": "윤마별",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0045",
+   "parent": "010-9999-0045"
   },
   {
    "id": "S046",
-   "name": "마별",
+   "name": "장바별",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0046",
+   "parent": "010-9999-0046"
   },
   {
    "id": "S047",
-   "name": "바별",
+   "name": "임사별",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0047",
+   "parent": "010-9999-0047"
   },
   {
    "id": "S048",
-   "name": "사별",
+   "name": "김아별",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0048",
+   "parent": "010-9999-0048"
   },
   {
    "id": "S049",
-   "name": "아별",
+   "name": "이자별",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0049",
+   "parent": "010-9999-0049"
   },
   {
    "id": "S050",
-   "name": "자별",
+   "name": "박차별",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0050",
+   "parent": "010-9999-0050"
   },
   {
    "id": "S051",
-   "name": "차별",
+   "name": "최카별",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0051",
+   "parent": "010-9999-0051"
   },
   {
    "id": "S052",
-   "name": "카별",
+   "name": "정타별",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0052",
+   "parent": "010-9999-0052"
   },
   {
    "id": "S053",
-   "name": "타별",
+   "name": "강파별",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0053",
+   "parent": "010-9999-0053"
   },
   {
    "id": "S054",
-   "name": "파별",
+   "name": "조하별",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0054",
+   "parent": "010-9999-0054"
   },
   {
    "id": "S055",
-   "name": "하별",
+   "name": "정가담",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0055",
+   "parent": "010-9999-0055"
   },
   {
    "id": "S056",
-   "name": "가담",
+   "name": "강나담",
    "grade": "고1",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0056",
+   "parent": "010-9999-0056"
   },
   {
    "id": "S057",
-   "name": "나담",
+   "name": "조다담",
    "grade": "고2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0057",
+   "parent": "010-9999-0057"
   },
   {
    "id": "S058",
-   "name": "다담",
+   "name": "윤라담",
    "grade": "고2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0058",
+   "parent": "010-9999-0058"
   },
   {
    "id": "S059",
-   "name": "마온",
+   "name": "정마온",
    "grade": "고2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0059",
+   "parent": "010-9999-0059"
   },
   {
    "id": "S060",
-   "name": "라담",
+   "name": "장마담",
    "grade": "고2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0060",
+   "parent": "010-9999-0060"
   },
   {
    "id": "S061",
-   "name": "마담",
+   "name": "임바담",
    "grade": "고2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0061",
+   "parent": "010-9999-0061"
   },
   {
    "id": "S062",
-   "name": "바담",
+   "name": "김사담",
    "grade": "고2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0062",
+   "parent": "010-9999-0062"
   },
   {
    "id": "S063",
-   "name": "사담",
+   "name": "이아담",
    "grade": "고2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0063",
+   "parent": "010-9999-0063"
   },
   {
    "id": "S064",
-   "name": "아담",
+   "name": "박자담",
    "grade": "고2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0064",
+   "parent": "010-9999-0064"
   },
   {
    "id": "S065",
-   "name": "자담",
+   "name": "최차담",
    "grade": "고2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0065",
+   "parent": "010-9999-0065"
   },
   {
    "id": "S066",
-   "name": "차담",
+   "name": "정카담",
    "grade": "고2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0066",
+   "parent": "010-9999-0066"
   },
   {
    "id": "S067",
-   "name": "카담",
+   "name": "강타담",
    "grade": "고2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0067",
+   "parent": "010-9999-0067"
   },
   {
    "id": "S068",
-   "name": "타담",
+   "name": "조파담",
    "grade": "고2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0068",
+   "parent": "010-9999-0068"
   },
   {
    "id": "S069",
-   "name": "파담",
+   "name": "윤하담",
    "grade": "고2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0069",
+   "parent": "010-9999-0069"
   },
   {
    "id": "S070",
-   "name": "하담",
+   "name": "강가빛",
    "grade": "고2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0070",
+   "parent": "010-9999-0070"
   },
   {
    "id": "S071",
-   "name": "가빛",
+   "name": "조나빛",
    "grade": "고2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0071",
+   "parent": "010-9999-0071"
   },
   {
    "id": "S072",
-   "name": "나빛",
+   "name": "윤다빛",
    "grade": "고2",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0072",
+   "parent": "010-9999-0072"
   },
   {
    "id": "S073",
-   "name": "카별",
+   "name": "장라빛",
    "grade": "고3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0073",
+   "parent": "010-9999-0073"
   },
   {
    "id": "S074",
-   "name": "마온",
+   "name": "임마빛",
    "grade": "고3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0074",
+   "parent": "010-9999-0074"
   },
   {
    "id": "S075",
-   "name": "다빛",
+   "name": "김바빛",
    "grade": "고3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0075",
+   "parent": "010-9999-0075"
   },
   {
    "id": "S076",
-   "name": "라빛",
+   "name": "이사빛",
    "grade": "고3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0076",
+   "parent": "010-9999-0076"
   },
   {
    "id": "S077",
-   "name": "바별",
+   "name": "임사별",
    "grade": "고3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0077",
+   "parent": "010-9999-0077"
   },
   {
    "id": "S078",
-   "name": "마빛",
+   "name": "박아빛",
    "grade": "고3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0078",
+   "parent": "010-9999-0078"
   },
   {
    "id": "S079",
-   "name": "바빛",
+   "name": "최자빛",
    "grade": "고3",
-   "active": true
+   "active": true,
+   "phone": "010-0000-0079",
+   "parent": "010-9999-0079"
   }
  ],
  "pans": [
